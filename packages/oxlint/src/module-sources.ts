@@ -1,3 +1,4 @@
+import path from 'node:path'
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils'
 
 type ImportRuleContext = TSESLint.RuleContext<
@@ -130,7 +131,7 @@ function pathSegments(modulePath: string): string[] {
 }
 
 /** Whether a module path ends with the entry's whole segments, ignoring a source extension. */
-export function endsWithSegments(modulePath: string, entry: string): boolean {
+function endsWithSegments(modulePath: string, entry: string): boolean {
   const target = pathSegments(modulePath)
   const suffix = pathSegments(entry.replace(/\\/g, '/'))
   const offset = target.length - suffix.length
@@ -139,6 +140,21 @@ export function endsWithSegments(modulePath: string, entry: string): boolean {
     offset >= 0 &&
     suffix.every((segment, index) => segment === target[offset + index])
   )
+}
+
+/**
+ * Whether an `allow` entry's `from` path matches an import. Relative imports are resolved
+ * against the linted file's folder first; other imports are matched as written.
+ */
+export function matchesAllowedModule(
+  directory: string,
+  source: string,
+  from: string,
+): boolean {
+  const target = isRelative(source)
+    ? path.posix.join(directory, source)
+    : source
+  return endsWithSegments(target, from)
 }
 
 export function isLayer(source: string, layer: string): boolean {

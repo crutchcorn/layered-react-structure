@@ -77,6 +77,9 @@ test('Oxlint applies the packed plugin and its presets', ({
       overrides: [{
         files: ['src/views/chat/allowed.ui.tsx'],
         rules: { 'lrs/presentation-imports': ['error', { allow: [{ hooks: ['useChat'] }] }] },
+      }, {
+        files: ['src/utils/**'],
+        rules: { 'lrs/utility-imports': ['error', { allow: [{ from: '@acme/services' }] }] },
       }],
     }`,
   )
@@ -117,6 +120,10 @@ test('Oxlint applies the packed plugin and its presets', ({
   )
   write('src/utils/types.ts', "export type * from 'react'")
   write('src/utils/wildcard.ts', "export * from 'react'")
+  write(
+    'src/utils/allowed-package.ts',
+    "import type { Person } from '@acme/services'",
+  )
   write(
     'src/views/chat/chat.ui.spec.tsx',
     "import '../../services/db'; fetch('/chat')",

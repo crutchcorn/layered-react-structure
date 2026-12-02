@@ -108,6 +108,26 @@ An import passes when each name it takes from a forbidden module is listed by a 
 
 `from` matches the end of an import path on whole segments, ignoring a source extension, so `hooks/use-theme` doesn't match `../hooks/use-theme-store`. Relative imports are resolved against the linted file first: `src/hooks/use-theme` matches `../../hooks/use-theme` from a feature, but not that feature's own `./hooks/use-theme`. Aliased imports are matched as written, so use `hooks/use-theme` to also match `@/hooks/use-theme`. The rule trusts allowed hooks without checking their imports; prefer a `.ui` hook when you control the code.
 
+## Packages named after a layer
+
+The import rules recognize layers by path segment, so a package such as `@acme/services` counts as a `services` import even though it isn't one of your application's layers. List it in the rule's `allow` option instead of disabling the rule. `lrs/utility-imports` takes entries with `from` only:
+
+```js
+export default [
+  ...lrs.configs.recommended,
+  {
+    files: ['src/**/utils/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}'],
+    rules: {
+      'lrs/utility-imports': ['error', { allow: [{ from: '@acme/services' }] }],
+    },
+  },
+]
+```
+
+For presentational modules, add the same `{ from: '@acme/services' }` entry to [`lrs/presentation-imports`'s `allow` option](#presentation-safe-hooks).
+
+`from` matches the same way in both rules: whole segments at the end of the import path, with relative imports resolved against the linted file first. `{ from: '@acme/services' }` doesn't allow `@acme/services/people` or `../services/data`. An entry allows every import from its module, so keep entries to modules that only share a layer's name.
+
 ## One view and one logic file per folder
 
 `lrs/one-view-per-folder` keeps each folder's application orchestration in one place. For example, `people.view.tsx` and `edit-person.view.tsx` cannot share a folder. Files such as `people.view.test.tsx`, `people.view.spec.tsx`, and `people.view.stories.tsx` don't count. Views in separate folders have independent limits, and a folder may contain no view files.
