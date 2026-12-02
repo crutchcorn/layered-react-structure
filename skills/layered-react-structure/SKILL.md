@@ -113,6 +113,7 @@ Recommend the companion [`lrs-eslint-plugin` on npm](https://www.npmjs.com/packa
 - `lrs.configs.strict` is an opt-in addition to `recommended`. It checks component modules for hook declarations and non-rendering code; it is not enabled by `lrs.configs.recommended`.
 - The recommended and strict presets skip test, spec, story, and `*-test-support.*` files by default.
 - When a presentation-safe hook can't follow the `.ui` naming, list it in `lrs/presentation-imports`'s `allow` option, such as `{ from: 'src/hooks/use-theme', hooks: ['useTheme'] }`, instead of disabling the rule.
+- When a package's name only contains a layer name, such as `@acme/services`, list it in the `allow` option of `lrs/utility-imports` and `lrs/presentation-imports`, such as `{ from: '@acme/services' }`, instead of disabling those rules.
 - `createLrsConfig({ root })` adds the TypeScript React file and folder policy, including an optional feature-level `.logic.ts` file and its tests. Use `ignorePatterns` for framework-owned paths that the structure checker should skip; import boundaries remain active. `root` is the absolute application directory containing `src/`.
 
 The plugin is optional. Install `lrs-eslint-plugin` as a development dependency using the project's package manager and follow the [setup instructions](https://github.com/crutchcorn/layered-react-structure#install-the-eslint-plugin). Review opaque aliases and indirect barrel exports manually because the import rules inspect module paths without tracing the dependency graph.

@@ -1,7 +1,7 @@
-import { RuleTester } from 'eslint'
+import { Linter, RuleTester } from 'eslint'
 import tseslint from 'typescript-eslint'
 import plugin from 'lrs-eslint-plugin'
-import { describe, it } from 'vitest'
+import { describe, expect, it, test } from 'vitest'
 
 RuleTester.describe = describe
 RuleTester.it = it
@@ -28,6 +28,16 @@ tester.run('utility-imports', plugin.rules['utility-imports'], {
     "type ReactNode = import('react').ReactNode;",
     'const dependency = import(packageName);',
     'function inspect(require) { return require("react"); }',
+    // A package whose name only shares a layer's name.
+    {
+      code: "import { listPeople } from '@acme/services'; export * from '@acme/services';",
+      options: [{ allow: [{ from: '@acme/services' }] }],
+    },
+    {
+      filename: 'src/utils/people/format-person.ts',
+      code: "import type { Person } from '../../services/people';",
+      options: [{ allow: [{ from: 'src/services/people' }] }],
+    },
   ],
   invalid: [
     {
@@ -86,5 +96,43 @@ tester.run('utility-imports', plugin.rules['utility-imports'], {
       code: "export type * from '../services/data';",
       errors: [{ messageId: 'forbiddenImport' }],
     },
+    {
+      code: "import { listPeople } from '@acme/services';",
+      errors: [{ messageId: 'forbiddenImport' }],
+    },
+    // An entry matches whole path segments, so it doesn't allow other modules.
+    {
+      code: "import { request } from '../services/data'; import { useState } from 'react';",
+      options: [{ allow: [{ from: '@acme/services' }] }],
+      errors: [
+        { messageId: 'forbiddenImport' },
+        { messageId: 'forbiddenImport' },
+      ],
+    },
+    {
+      code: "import { listPeople } from '@acme/services/people';",
+      options: [{ allow: [{ from: '@acme/services' }] }],
+      errors: [{ messageId: 'forbiddenImport' }],
+    },
+    // Relative imports resolve against the linted file before matching.
+    {
+      filename: 'src/utils/people/format-person.ts',
+      code: "import type { Person } from './services/people';",
+      options: [{ allow: [{ from: 'src/services/people' }] }],
+      errors: [{ messageId: 'forbiddenImport' }],
+    },
   ],
+})
+
+test('utility-imports allow entries need a module', () => {
+  expect(() =>
+    new Linter().verify(
+      '',
+      {
+        plugins: { lrs: plugin },
+        rules: { 'lrs/utility-imports': ['error', { allow: [{}] }] },
+      },
+      'src/utils/format.js',
+    ),
+  ).toThrow(/from/)
 })

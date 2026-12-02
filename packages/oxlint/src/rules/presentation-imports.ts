@@ -1,10 +1,9 @@
 import path from 'node:path'
 import type { TSESLint } from '@typescript-eslint/utils'
 import {
-  endsWithSegments,
   isComponent,
   isLayer,
-  isRelative,
+  matchesAllowedModule,
   staysInLayer,
   visitModuleSources,
 } from '../module-sources.js'
@@ -84,12 +83,10 @@ const presentationImports: CreateOnceRule<
           source.startsWith('@tanstack/')
         if (!forbidden) return false
 
-        const target = isRelative(source)
-          ? path.posix.join(directory, source)
-          : source
         const entries = allow.filter(
           (entry) =>
-            entry.from === undefined || endsWithSegments(target, entry.from),
+            entry.from === undefined ||
+            matchesAllowedModule(directory, source, entry.from),
         )
         if (entries.some((entry) => entry.hooks === undefined)) return false
         // Side-effect imports, export *, import(), and require() take the whole module.
